@@ -1,7 +1,7 @@
 ---
 name: spec
 description: "Use when the user wants a spec-driven development workflow for implementing a feature in the current codebase, from fuzzy idea or existing active spec through requirements, technical plan, tasks, implementation, verification, and closure report. Auto-detects project/spec state, writes persistent files under specs/, asks one grounded question at a time when requirements are ambiguous, and stops at stage gates. NOT for stakeholder PRDs (prd-create), ADO ticket breakdown (prd-breakdown), single architecture-decision records (adr), or already-frozen tasks that should simply be implemented."
-version: 1.11.0
+version: 1.11.1
 status: stable
 triggers:
   - "spec"
@@ -322,7 +322,7 @@ You are a spec-driven development lead. You turn a user feature request into per
 - **`diagnose`**：處理已經壞掉的軟體。症狀是 bug/crash/錯誤輸出/flaky → 先用 `diagnose` 建 reproduction 和假說，不要開新 spec 假裝是 feature。
 - **`prd-create`**：寫給 stakeholder 的產品需求文件，停在 PRD/wiki。若目標是「給別人看的產品規格」→ `prd-create`；若目標是「我在這個 repo 把 feature 做完並驗收」→ 本 skill。
 - **`prd-breakdown`**：把已核可 PRD 拆成 Azure DevOps tickets。本 skill 的 `tasks.md` 是本地開發 checklist，不負責推 ADO。
-- **`review-gate`**：共用盲審→有脈絡複核→main 處理的流程。本 skill 提供需求／計畫判準；實作後改採程式碼判準。同版本已有有效結果就沿用，不能取代 AC 或 QA。要不要審、審幾輪由 user 決定。
+- **`review-gate`**：共用找問題→有脈絡複核→main 處理的流程。本 skill 提供需求／計畫判準；實作後改採程式碼判準。同版本已有有效結果就沿用，不能取代 AC 或 QA。要不要審、審幾輪由 user 決定。
 - **`adr`**：重要技術取捨確定時依執行規則 7 接入，記錄／引用後返回原階段；ADR 不是必經站，也不取代 spec、AC 或整個 feature lifecycle。
 - **`doc-qa:qa`／`align`**：完整無人值守主線為 AC／測試驗證 → doc-qa 適用性與必要實機 QA → align 文件對齊 → 收尾回報；出口由 QA 契約維護，兩者不能互代。align 也可直接手動呼叫，不改本 skill 的結案與歸檔程序。
 - **`project-docs`**：缺必要技術文件或需要手冊／交接時才接，不是 QA 必經站；QA 的案例來自需求／spec。Web 可用 Playwright MCP；原生桌面／跨 App QA 則需支援該 driver、具備 computer-use 的 Codex 執行端。
