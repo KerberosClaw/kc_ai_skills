@@ -1,4 +1,4 @@
-> **English summary:** The everyday path is discussion with grill, a dispatch written with owl:brief (or by the main agent when the owl plugin is not installed), review-gate only if the user chooses it and for the rounds the user picks, then execution with owl:run and acceptance with owl:accept. Spec remains an optional full lifecycle. Review-gate shares fresh review and contextual adjudication across dispatch and code review. Tests, applicable UI QA and documentation alignment keep their separate evidence boundaries.
+> **English summary:** The everyday path is discussion with grill, a dispatch written with owl:brief (or by the main agent when the owl plugin is not installed), review-gate only if the user chooses it and for the rounds the user picks, then execution with owl:run and acceptance with owl:accept. Spec remains an optional full lifecycle. Review-gate shares first-pass review and contextual adjudication across dispatch and code review. Tests, applicable UI QA and documentation alignment keep their separate evidence boundaries.
 
 # 工作流與 skill 地圖
 
