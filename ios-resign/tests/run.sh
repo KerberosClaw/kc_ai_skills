@@ -98,6 +98,11 @@ cat <<P
 <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>ExpirationDate</key><date>2030-01-08T00:00:00Z</date></dict></plist>
 P
 EOF
+cat >"${STUBS}/notifyutil" <<'EOF'
+#!/bin/bash
+echo "notifyutil $*" >>"${STUB_LOG}"
+echo "$2 ${STUB_SCREEN_LOCKED:-0}"
+EOF
 cat >"${STUBS}/codesign" <<'EOF'
 #!/bin/bash
 echo "Authority=Apple Development: test@example.com (ABC123)" >&2
@@ -151,10 +156,11 @@ all() { local c; for c in "$@"; do eval "${c}" || return 1; done; }
 
 reset_stubs() {
     unset STUB_BUNDLE STUB_DEPLOY STUB_SDK STUB_BUILD_RC STUB_INSTALL_RC STUB_LAUNCH STUB_UNREACHABLE \
-          STUB_DEVMODE_OFF STUB_APPS STUB_NO_ACCOUNT STUB_SETTINGS_RC STUB_PRODUCT_CONFIG
+          STUB_DEVMODE_OFF STUB_APPS STUB_NO_ACCOUNT STUB_SETTINGS_RC STUB_PRODUCT_CONFIG STUB_SCREEN_LOCKED
 }
 export_stubs() { export STUB_BUNDLE STUB_DEPLOY STUB_SDK STUB_BUILD_RC STUB_INSTALL_RC STUB_LAUNCH \
-                 STUB_UNREACHABLE STUB_DEVMODE_OFF STUB_APPS STUB_NO_ACCOUNT STUB_SETTINGS_RC STUB_PRODUCT_CONFIG 2>/dev/null; }
+                 STUB_UNREACHABLE STUB_DEVMODE_OFF STUB_APPS STUB_NO_ACCOUNT STUB_SETTINGS_RC STUB_PRODUCT_CONFIG \
+                 STUB_SCREEN_LOCKED 2>/dev/null; }
 
 # ---------- 案例 ----------
 reset_stubs; export_stubs
@@ -241,6 +247,15 @@ reset_stubs; export_stubs
 STUB_SETTINGS_RC=66; export_stubs
 run "${P}" --build-only
 check "讀不到專案設定 → 11" rc_is 11
+reset_stubs; export_stubs
+
+STUB_SCREEN_LOCKED=1; export_stubs
+run "${P}"
+check "螢幕鎖著 → 19，連 xcodebuild 都沒跑" all 'rc_is 19' 'out_has "螢幕鎖著"' 'log_has "notifyutil -g com.apple.sessionagent.screenIsLocked"' 'log_lacks "xcodebuild"'
+run "${P}" --build-only
+check "螢幕鎖著時 --build-only 也停 → 19" all 'rc_is 19' 'log_lacks "xcodebuild"'
+run "${P}" --list
+check "螢幕鎖著不影響 --list" all 'rc_is 0' 'out_has "版本 prod"'
 reset_stubs; export_stubs
 
 STUB_NO_ACCOUNT=1; export_stubs

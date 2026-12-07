@@ -14,6 +14,8 @@ KILLED=0 SURVIVED="" INVALID=""
 MUTANTS=$(cat <<'EOF'
 resign.sh|s#grep -q 'Personal Team'#true#|拿掉「只准個人團隊」
 resign.sh|s#fail 15 "Xcode 沒登入#true "Xcode 沒登入#|拿掉「Xcode 要登入該團隊」
+resign.sh|s#fail 19 "#true "#|螢幕鎖著也照跑
+resign.sh|s#screenIsLocked 2>#screenIsUnlocked 2>#|讀錯鎖定狀態的名稱
 resign.sh|s#RESIGN_BUNDLE_OVERRIDE:-0}" = "1"#RESIGN_BUNDLE_OVERRIDE:-0}" != "x"#|bundle ID 對不上也照樣覆蓋
 resign.sh|s#"${count}" -ge 3#"${count}" -ge 4#|App 名額上限改成 4
 resign.sh|s#"${has}" -eq 0 \] \&\&#true \&\&#|要裝的已在手機上也算超額

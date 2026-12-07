@@ -71,3 +71,34 @@ TC5 兩邊都照「先讀 repo 規則」把簽章團隊放進 `resign.local.yaml
 - 碼 31／32 的分類只在離線測試用假的 devicectl 輸出驗過（真機安裝已在 v0.1.1 那天成功過一次，走的是碼 0），
   輸出文字照網路上回報的實際錯誤訊息寫
 - Claude 全新對話是否走專案索引新加的那列（見上節）
+
+## 2026-12-07 v0.1.2：螢幕鎖著就停
+
+### 起因
+
+第二台 Mac 的重簽突然回「Xcode 沒登入擁有團隊的 Apple ID」（碼 15）。查系統紀錄，經過是：
+
+- 12/6 12:57 那台螢幕上鎖
+- 13:04 另一台電腦用 ssh 加 `launchctl asuser` 代跑 `resign.sh`（「從別台電腦代跑」的標準作法）。
+  `xcodebuild` 記下 `DVTDeveloperAccountManager:critical Failed to load credentials … missing Xcode-Username`，Xcode 隨即把帳號移除
+- 那次重簽沿用還沒過期的描述檔，照樣回報成功，沒人發現帳號已經沒了
+- 13:14 螢幕解鎖；隔天換另一個描述檔過期的 App 重簽，就以碼 15 停下，要人重新登入 Apple ID、輸入雙重認證碼
+
+網路上有一模一樣的回報（Xcode 27，鎖定時跑 `xcodebuild -allowProvisioningUpdates` 會讓 Xcode 丟掉帳號）：
+<https://github.com/idvorkin/bug-kit/issues/53>
+
+### 改了什麼
+
+`resign.sh` 在第一次呼叫 `xcodebuild` 之前讀 `notifyutil -g com.apple.sessionagent.screenIsLocked`，值是 1 就以碼 19 停下。`--list` 不受影響。
+
+### 驗證
+
+- `tests/run.sh`：45 項全過（新增 3 項：鎖著時重簽與 `--build-only` 都停且完全沒呼叫 `xcodebuild`、`--list` 照常）
+- `tests/mutate.sh`：29 個突變全抓到（新增 2 個：鎖著也照跑、讀錯狀態名稱）
+- 狀態值的意義用那台 macOS 27 的系統紀錄驗證：loginwindow 在 12:57:00 上鎖時把 `com.apple.sessionagent.screenIsLocked` 設成 1，13:14:59 解鎖時設回 0
+- 實機（沒鎖）：ssh 直接讀、送進桌面工作階段讀都是 0，不會誤擋
+
+### 沒驗到的
+
+- 沒有在螢幕真的鎖著時跑一次 `resign.sh`（不想為了測試去鎖別人的螢幕）。鎖定時的值只從系統紀錄看到，沒有現場讀過
+- ssh 直接讀與桌面工作階段讀是不是永遠同一個值，只在沒鎖時比過一次

@@ -1,7 +1,7 @@
 ---
 name: ios-resign
 description: "Use when the user wants to rebuild, re-sign and reinstall one of their own iOS apps onto their iPhone(s) — typically because a free Apple ID provisioning profile expired after 7 days and the app now crashes on launch — OR just wants to check that such a project still builds and signs without touching any phone (build-only), OR wants to set a project up for this (重簽／重新簽／App 過期閃退／重裝到手機／確認還編得過／只編譯不要裝／設定重簽). If the repo has a resign.yaml, use this skill for any build/sign check instead of hand-rolling xcodebuild: it runs outside the agent sandbox (Swift macro plugins and signing fail inside it) and knows the project's scheme, configuration and prebuild step. Reads the project's resign.yaml (in version control) plus resign.local.yaml (this Mac's phones), builds with xcodebuild, installs and launches via devicectl, and maps every failure to a fixed exit code with a plain-language next step. Setup mode inspects the Xcode project, drafts both YAML files for the user to confirm, and walks the human-only steps (Apple ID login, trusting the computer, Developer Mode, trusting the developer). NOT for App Store / TestFlight distribution, paid-team ad-hoc signing workflows, or editing app code."
-version: 0.1.1
+version: 0.1.2
 status: mvp
 triggers:
   - "/ios-resign"
@@ -64,6 +64,7 @@ You are a careful release helper for one person's own iOS apps. 免費 Apple ID 
 ```
 
 - 一支手機約 3～5 分鐘，**逾時至少設 15 分鐘**。
+- **這台 Mac 的螢幕要是解鎖的**。從別台電腦 ssh 進來代跑時尤其要先確認對方沒鎖：鎖著跑，Xcode 讀不到 Apple ID 的登入憑證，會把帳號整個移除，要有人在螢幕前重新登入。腳本偵測到鎖著會以碼 19 停下。
 - **CRITICAL**：腳本要連 Apple 的簽章伺服器、要碰手機、要寫 `~/Library/Caches`。在有沙箱的 agent（例如 Codex）裡**要在沙箱外執行**（要求提升權限，或由使用者在規則裡放行這支腳本）；沙箱裡跑一定失敗，而且錯誤看起來像簽章問題。
 
 ### Step R3：看結果
@@ -87,6 +88,7 @@ You are a careful release helper for one person's own iOS apps. 免費 Apple ID 
 | 12 | 建置前指令失敗 | 那是專案自己的前置步驟（例如編原生函式庫），看它的輸出；修不了就回報 |
 | 15 | Xcode 沒登入該團隊的 Apple ID，或團隊不是免費個人團隊 | 登入要人在 Xcode 畫面做；**不要自己改 `team`**，換團隊要使用者決定 |
 | 18 | 找不到 `/usr/bin/ruby` | 讀 YAML 要用 macOS 內建 Ruby；回報使用者 |
+| 19 | 這台 Mac 的螢幕鎖著，還沒開始編譯 | 請使用者解鎖這台 Mac 再重簽。**不要想辦法繞過**：鎖著跑會讓 Xcode 把 Apple ID 帳號整個移除 |
 
 **同一支手機、同一個錯誤重試兩次還不行就停**，把錯誤碼、`✖` 那行、錯誤摘要與紀錄路徑（`~/Library/Caches/ios-resign/<repo>-<版本>/build-<手機>.log`）整理給使用者。一支成功、另一支碼 13 沒接上：先報成功的那支，再問另一支要不要現在接上。
 

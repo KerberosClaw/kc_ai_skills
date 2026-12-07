@@ -12,7 +12,7 @@
 #
 # 結束碼是 SKILL.md 的對照表，改這裡要同步改那裡：
 #   10 設定  11 Xcode  12 建置前指令  13 手機連不到／沒配對  14 開發者模式  15 團隊
-#   16 指定的手機不在設定  17 自簽 App 名額滿  18 缺 Ruby  20 編譯簽章  30 安裝
+#   16 指定的手機不在設定  17 自簽 App 名額滿  18 缺 Ruby  19 這台 Mac 螢幕鎖著  20 編譯簽章  30 安裝
 #   31 已裝好但要在手機上信任開發者  32 已裝好但手機鎖著  33 已裝好但打不開（原因不明）
 # 多支手機逐支處理，某支失敗不影響其他支；結束碼取第一個失敗的碼。
 # 必須相容 macOS 內建的 /bin/bash 3.2。
@@ -62,6 +62,15 @@ env_out="$("${RUBY}" "${SCRIPT_DIR}/config.rb" env "${CONFIG}" "${VARIANT}")" ||
 eval "${env_out}"
 [ -n "${RESIGN_TEAM}" ] || fail 10 "resign.yaml 缺 team（個人團隊 ID，設定模式會幫你查）"
 step "專案：${RESIGN_NAME}，版本 ${RESIGN_VARIANT}（scheme ${RESIGN_SCHEME}）"
+
+# ---- 螢幕鎖著就停，連 xcodebuild 都不碰 ----
+# Xcode 27 把 Apple ID 的登入憑證放在螢幕鎖住時讀不到的鑰匙圈。這時跑 xcodebuild，它讀不到憑證，
+# 會把帳號整個從 Xcode 移除，解鎖後也不會回來，要有人在螢幕前重新登入、輸入雙重認證碼。
+# 從別台電腦 ssh 進來代跑最容易踩到：對方的螢幕早就鎖了，而沿用舊描述檔的那次照樣成功，沒人發現帳號已經沒了。
+# loginwindow 上鎖時把這個狀態設成 1、解鎖設回 0（macOS 27 的系統紀錄驗過）。
+if notifyutil -g com.apple.sessionagent.screenIsLocked 2>/dev/null | grep -q ' 1$'; then
+    fail 19 "這台 Mac 的螢幕鎖著，還沒開始編譯：先解鎖再重簽。鎖著硬跑，Xcode 讀不到 Apple ID 的登入憑證，會把帳號整個移除"
+fi
 
 # 加路徑雜湊：同名資料夾（例如不同 repo 的 worktree）才不會共用 DerivedData、拿到別人的 .app
 WORK="${CACHE}/$(basename "${RESIGN_ROOT}")-$(printf '%s' "${RESIGN_ROOT}" | shasum | cut -c1-8)-${RESIGN_VARIANT}"
