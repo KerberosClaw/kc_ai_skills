@@ -56,7 +56,10 @@ case "${args}" in
     case " ${STUB_UNREACHABLE:-} " in *" ${dev} "*) exit 1 ;; esac
     mode=enabled
     case " ${STUB_DEVMODE_OFF:-} " in *" ${dev} "*) mode=disabled ;; esac
-    printf '{"result":{"connectionProperties":{"pairingState":"paired"},"deviceProperties":{"developerModeStatus":"%s"}}}' "${mode}" >"${out}" ;;
+    tunnel=connected
+    case " ${STUB_TUNNEL_UNAVAILABLE:-} " in *" ${dev} "*) tunnel=unavailable ;; esac
+    case " ${STUB_TUNNEL_DISCONNECTED:-} " in *" ${dev} "*) tunnel=disconnected ;; esac
+    printf '{"result":{"connectionProperties":{"pairingState":"paired","tunnelState":"%s"},"deviceProperties":{"developerModeStatus":"%s"}}}' "${tunnel}" "${mode}" >"${out}" ;;
   "device info apps"*)
     printf '{"result":{"apps":[%s]}}' "${STUB_APPS:-}" >"${out}" ;;
   "device install app"*) exit "${STUB_INSTALL_RC:-0}" ;;
@@ -156,11 +159,12 @@ all() { local c; for c in "$@"; do eval "${c}" || return 1; done; }
 
 reset_stubs() {
     unset STUB_BUNDLE STUB_DEPLOY STUB_SDK STUB_BUILD_RC STUB_INSTALL_RC STUB_LAUNCH STUB_UNREACHABLE \
-          STUB_DEVMODE_OFF STUB_APPS STUB_NO_ACCOUNT STUB_SETTINGS_RC STUB_PRODUCT_CONFIG STUB_SCREEN_LOCKED
+          STUB_DEVMODE_OFF STUB_APPS STUB_NO_ACCOUNT STUB_SETTINGS_RC STUB_PRODUCT_CONFIG STUB_SCREEN_LOCKED \
+          STUB_TUNNEL_UNAVAILABLE STUB_TUNNEL_DISCONNECTED
 }
 export_stubs() { export STUB_BUNDLE STUB_DEPLOY STUB_SDK STUB_BUILD_RC STUB_INSTALL_RC STUB_LAUNCH \
                  STUB_UNREACHABLE STUB_DEVMODE_OFF STUB_APPS STUB_NO_ACCOUNT STUB_SETTINGS_RC STUB_PRODUCT_CONFIG \
-                 STUB_SCREEN_LOCKED 2>/dev/null; }
+                 STUB_SCREEN_LOCKED STUB_TUNNEL_UNAVAILABLE STUB_TUNNEL_DISCONNECTED 2>/dev/null; }
 
 # ---------- 案例 ----------
 reset_stubs; export_stubs
@@ -196,6 +200,16 @@ check "--build-only → 0 且不碰手機" all 'rc_is 0' 'out_has "只編譯模�
 STUB_UNREACHABLE="UDID-A"; export_stubs
 run "${P}"
 check "一支連不到 → 13，另一支照樣完成" all 'rc_is 13' 'out_has "✖ [My Phone] 連不到"' 'out_has "✔ [Old iPhone] 完成"' 'out_has "RESIGN_EXIT=13 DEVICE=My Phone"'
+reset_stubs; export_stubs
+
+STUB_TUNNEL_UNAVAILABLE="UDID-A"; export_stubs
+run "${P}"
+check "配對過但連不到 → 13、不編譯那支，另一支照樣完成" all 'rc_is 13' 'out_has "配對過，但這台電腦現在找不到它"' 'log_lacks "-destination id=UDID-A"' 'out_has "✔ [Old iPhone] 完成"'
+reset_stubs; export_stubs
+
+STUB_TUNNEL_DISCONNECTED="UDID-A"; export_stubs
+run "${P}" "My Phone"
+check "連線還沒建立（disconnected）不算連不到 → 照常完成" all 'rc_is 0' 'out_has "✔ [My Phone] 完成"'
 reset_stubs; export_stubs
 
 STUB_DEVMODE_OFF="UDID-B"; export_stubs

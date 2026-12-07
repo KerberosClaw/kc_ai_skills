@@ -1,7 +1,7 @@
 ---
 name: ios-resign
 description: "Use when the user wants to rebuild, re-sign and reinstall one of their own iOS apps onto their iPhone(s) — typically because a free Apple ID provisioning profile expired after 7 days and the app now crashes on launch — OR just wants to check that such a project still builds and signs without touching any phone (build-only), OR wants to set a project up for this (重簽／重新簽／App 過期閃退／重裝到手機／確認還編得過／只編譯不要裝／設定重簽). If the repo has a resign.yaml, use this skill for any build/sign check instead of hand-rolling xcodebuild: it runs outside the agent sandbox (Swift macro plugins and signing fail inside it) and knows the project's scheme, configuration and prebuild step. Reads the project's resign.yaml (in version control) plus resign.local.yaml (this Mac's phones), builds with xcodebuild, installs and launches via devicectl, and maps every failure to a fixed exit code with a plain-language next step. Setup mode inspects the Xcode project, drafts both YAML files for the user to confirm, and walks the human-only steps (Apple ID login, trusting the computer, Developer Mode, trusting the developer). NOT for App Store / TestFlight distribution, paid-team ad-hoc signing workflows, or editing app code."
-version: 0.1.2
+version: 0.1.3
 status: mvp
 triggers:
   - "/ios-resign"
@@ -76,7 +76,7 @@ You are a careful release helper for one person's own iOS apps. 免費 Apple ID 
 | 0 | 全部完成 | 跟使用者說「好了，App 可以用了」。不用主動提到期日或約下次 |
 | 31 | **部署成功**，要在手機上信任開發者（第一次、或 App 被刪光後重裝） | 把腳本印的設定路徑原樣告訴他，信任完直接點 App，**不用重跑**。按信任一直轉圈是手機連不到 Apple 驗證：確認有網路、關掉 VPN 再按 |
 | 32 | **部署成功**，手機鎖著沒自動打開 | 解鎖後直接點 App；跳「未受信任的開發者」就照 31 |
-| 13 | 手機連不到或沒配對 | 插線、解鎖；第一次接這台電腦要在手機按「信任」並輸入手機密碼 |
+| 13 | 手機連不到或沒配對（包括配對過、但這台電腦現在找不到它） | 插線、解鎖、螢幕亮著；第一次接這台電腦要在手機按「信任」並輸入手機密碼 |
 | 14 | 手機沒開開發者模式 | 手機「設定 › 隱私權與安全性 › 開發者模式」打開，照指示重開機 |
 | 16 | 點名的手機不在設定裡 | 錯誤訊息列了可用名稱，改用正確名稱重跑；真的是新手機就走設定模式加進 `resign.local.yaml` |
 | 17 | 手機上的自簽 App 已滿 3 個（免費帳號上限） | 把腳本列出的 App 念給使用者，**問他要刪哪個**，他在手機上刪掉後重跑。確定其中有付費團隊簽的才加 `--allow-over-limit` |

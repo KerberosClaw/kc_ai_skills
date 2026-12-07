@@ -31,6 +31,8 @@ resign.sh|s#return 30#return 0#|安裝失敗當成功
 resign.sh|s#\[ -f "${dir}/resign.yaml" \]#false#|不往上找設定檔
 resign.sh|s#DEVELOPMENT_TEAM="${RESIGN_TEAM}"#DEVELOPMENT_TEAM=#|沒帶團隊
 resign.sh|s#return 13; }#return 0; }#|手機連不到當成功
+resign.sh|s#!= "unavailable"#!= "nope"#|配對過但連不到也照編
+resign.sh|s#!= "unavailable" \]#= "connected" ]#|連線還沒建立也當成連不到
 resign.sh|s#return 17#return 0#|名額滿當成功
 resign.sh|s#shasum#true#|編譯資料夾不分專案（路徑雜湊變空字串）
 resign.sh|s#Products/\*-iphoneos/\*.app#Products/Debug-iphoneos/*.app#|假設產物在 Debug 資料夾

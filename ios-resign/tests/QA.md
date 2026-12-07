@@ -102,3 +102,25 @@ TC5 兩邊都照「先讀 repo 規則」把簽章團隊放進 `resign.local.yaml
 
 - 沒有在螢幕真的鎖著時跑一次 `resign.sh`（不想為了測試去鎖別人的螢幕）。鎖定時的值只從系統紀錄看到，沒有現場讀過
 - ssh 直接讀與桌面工作階段讀是不是永遠同一個值，只在沒鎖時比過一次
+
+## 2026-12-07 v0.1.3：配對過但連不到，回碼 13 而不是 20
+
+### 起因
+
+第二台 Mac 重簽兩支手機，一支成功，另一支回碼 20「編譯或簽章失敗」，錯誤摘要是 `Unable to find a destination`，候選只剩 My Mac。
+實際上是那支手機當下沒連上電腦：`devicectl list devices` 顯示 `unavailable`，`device info details` 卻照樣回得出資料，
+所以開頭的「連不到」檢查沒擋下，一路跑到 xcodebuild 才失敗，訊息讓人往簽章去想。
+
+### 改了什麼
+
+讀 `result.connectionProperties.tunnelState`，是 `unavailable` 就以碼 13 停下、不編那支。只認 `unavailable`：`disconnected` 是手機在旁邊、連線還沒建立，xcodebuild 用到時會自己接上。
+
+### 驗證
+
+- `tests/run.sh`：47 項全過（新增：配對過但連不到 → 13 且沒編那支、另一支照常；`disconnected` 照常完成）
+- `tests/mutate.sh`：31 個突變全抓到（新增：連不到也照編、把 `disconnected` 也當連不到）
+- 實機：同一台 Mac 上，連得到的手機讀到 `connected`，沒連上的讀到 `unavailable`
+
+### 沒驗到的
+
+- `disconnected` 這個值只從 CoreDevice 的狀態定義推得，這次兩支手機都沒有剛好處在這個狀態
