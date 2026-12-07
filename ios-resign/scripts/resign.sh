@@ -167,6 +167,11 @@ one_device() {
         || { echo "✖ [${name}] 連不到：插上傳輸線（或跟電腦連同一個 Wi-Fi）、解鎖，第一次要按「信任這部電腦」" >&2; return 13; }
     [ "$(plutil -extract result.connectionProperties.pairingState raw "${details}" 2>/dev/null)" != "unpaired" ] \
         || { echo "✖ [${name}] 還沒跟這台電腦配對：插線、解鎖、按「信任」" >&2; return 13; }
+    # 配對過但現在連不到（沒接線、不在同一個 Wi-Fi、關機）時，上面那步照樣拿得到資料，
+    # 不擋的話 xcodebuild 會找不到這支手機、只列出 My Mac，被誤報成編譯失敗（碼 20）。
+    # 只認 unavailable：disconnected 是手機在旁邊、連線還沒建立，用到時會自己接上
+    [ "$(plutil -extract result.connectionProperties.tunnelState raw "${details}" 2>/dev/null)" != "unavailable" ] \
+        || { echo "✖ [${name}] 連不到：配對過，但這台電腦現在找不到它（沒接線、不在同一個 Wi-Fi，或手機沒開機）。插上傳輸線、解鎖、螢幕亮著再重簽" >&2; return 13; }
     [ "$(plutil -extract result.deviceProperties.developerModeStatus raw "${details}" 2>/dev/null)" != "disabled" ] \
         || { echo "✖ [${name}] 沒開開發者模式" >&2; return 14; }
 
