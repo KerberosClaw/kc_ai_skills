@@ -1,14 +1,18 @@
 ---
 name: review-gate
-description: "Use to review a dispatch before handoff, requirements and plans before implementation, or code after implementation. Code is first reviewed by the host's built-in code review (a fresh blind reviewer if that fails); documents by a fresh blind reviewer. A separate context-aware adjudicator marks only blocking issues FIX and records the rest. Does not replace tests, acceptance checks or UI QA, and does not authorize execution or publication."
+description: "Use to review a dispatch before handoff, requirements and plans before implementation, or code after implementation, only after the user has chosen to review it (ask first; small changes are not reviewed). Code is first reviewed by the host's built-in code review (a fresh blind reviewer if that fails); documents by a fresh blind reviewer. A separate context-aware adjudicator marks only blocking issues FIX and records the rest. Does not replace tests, acceptance checks or UI QA, and does not authorize execution or publication."
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   status: experimental
 ---
 
 # review-gate — 獨立找問題，有脈絡地複核
 
 你是審查協調者。main 負責修改，兩個審查角色都唯讀。原則：只有擋交付的才修；有重大疑慮不能放行；其餘記錄就結束。
+
+## 0. 先確認使用者要審
+
+審不審、審幾輪由使用者決定，規則寫「走 review-gate」不等於可以自己開審。使用者這次明講要審，或呼叫方帶來使用者的決定，才往下做；沒有就停下來問一題並附建議：小幅實作（在既有系統加一個服務、一個設定項，可回退）建議不審，交使用者實測；其餘照呼叫方的建議輪數。無人值守又問不到時不審，交接寫明「未經 review-gate」。
 
 ## 1. 固定這次審什麼
 
