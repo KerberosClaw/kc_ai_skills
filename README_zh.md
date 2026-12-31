@@ -42,6 +42,10 @@
 | [gpt-image-gen](gpt-image-gen/) | 先把模糊需求收斂成精準的雙語 prompt，跟你來回改到明確說「生」才真的執行；拍板後依宿主走原生路徑：Codex 直接呼叫目前 session 的 built-in `image_gen`，Claude Code 則維持背景 Codex CLI 流程，不再讓 Codex 疊一層 Codex。支援文生圖、圖生圖與精確改圖；本機 artifact 可用時會驗尺寸、透明度與像素保真，改圖一律保留 png。 |
 | [character-lora](character-lora/) | 把原創角色從「一個點子 + 一張定版 look」帶到一顆能跨角度跨場景守住身份的 LoRA。orchestrate 整條 pipeline — 定義 → 多角度資料集（出圖 delegate 給 gpt-image-gen）→ caption → 該 base 的訓前功課 → 本機 GPU 訓練 → 驗收 — 每個燒錢步驟都 gate。鐵律：訓練前先讀那個 base 自己的訓練文件，憑印象配參數就是角色每次「抽籤」的元兇 |
 | [rewrite-tw](rewrite-tw/) | 正體中文（台灣）校閱，門檻故意調高：只挑真的會讓讀者讀錯的語病（主詞遺失、句子斷裂、量詞誤用、連接詞邏輯反了），加上台灣工程師根本不會那樣講的用詞。純風格偏好、標點細節、沒有好中譯的英文詞一律放行。引用來源的原詞只提示不逕改，免得跟出處對不上。先出唯讀報告，你點頭才動檔案 |
+| [paper-topic](paper-topic/) | 論文還沒定題，或稿子越寫越不像當初想講的，先走這顆。先問「你一開始是看到什麼才想寫」，盤點手上資料，把最接近的論文讀完全文、逐條主張比對有沒有人做過，再找出別人漏掉、我們補得上的那一塊，最後鎖成一頁你點頭的大綱。目前 experimental |
+| [paper-experiment](paper-experiment/) | 論文的實驗怎麼跑才不會白跑。先寫一頁設計和「結果出來怎麼解讀」，逐則檢查模型實際收到什麼，題目凍結後才開跑，而且一定先小跑，過門檻再問你要不要放大。目前 experimental |
+| [paper-write](paper-write/) | 照鎖好的大綱寫論文，不是寫工作紀錄：一節只講一件事，公式先講白話，文獻逐筆上網核對，先寫母語版再寫英文版。寫完交給 paper-proof，不能自己說讀起來很順就算數。目前 experimental |
+| [paper-proof](paper-proof/) | 論文校稿。AI 讀者不會卡住，問它通不通順一律說通順，所以先用已知的爛句子考讀者，考過才用；外行讀者、名詞、審稿人、數字圖表、文獻、中英對照分開審，一人只看一種。只改句子，不加段落不動數字，最後挑一頁給你自己讀。目前 experimental |
 | [rewrite-tone](rewrite-tone/) | 把你乾巴巴的技術文件變成別人真的想讀的東西。踩坑故事永遠比白皮書好看 |
 
 ### 文件與簡報
