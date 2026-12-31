@@ -1,7 +1,7 @@
 ---
 name: paper-proof
 description: "Use when a paper draft exists and the user wants it proofread or says it reads awkwardly (不通順 / 繞口 / 看不懂 / 審稿 / 校稿). Runs separate single-purpose passes — lay reader, coined terms, referee, numbers/equations/figures, references, bilingual consistency — with readers that must first pass a calibration test on known-bad sentences, then edits sentences only. Scope: Chinese and English drafts of empirical AI papers. Does not add sections, equations or experiments, and does not change numbers or claim strength. NOT for choosing a topic (paper-topic), general Taiwanese-usage checks (rewrite-tw) or casual tone rewriting (rewrite-tone)."
-version: 0.1.0
+version: 0.2.0
 status: experimental
 triggers:
   - "/paper-proof"
@@ -40,7 +40,7 @@ python3 scripts/shape.py 稿件.md
 |---|---|---|
 | 外行讀者 | 不查、不回頭翻、不往後看，知不知道這句在說什麼 | 沒看過稿的子代理，照讀者問法 |
 | 名詞 | 自創的詞第一次出現有沒有白話說明；有沒有標準說法可換；同一個東西有沒有解釋好幾次 | 可與外行讀者分開派 |
-| 審稿人 | 主張有沒有超過證據；摘要、結果、結論是否一致；別人能不能照做 | 沒看過稿的子代理，只給 PDF |
+| 審稿人 | 主張有沒有超過證據；**每一句結論與建議，拿結果最相反的那個模型或條件套進去還成不成立**；摘要、結果、結論是否一致；別人能不能照做 | 沒看過稿的子代理，只給 PDF |
 | 數字、公式、圖表 | 從原始結果重算；公式符號有沒有定義、有沒有用到；圖一眼看得懂嗎，柱子高代表什麼；內文有沒有把圖重唸一遍 | 自己跑程式加一位讀者 |
 | 文獻 | 凡是寫「已有研究」「過去發現」的句子，當下有沒有標引用，前言也要標；作者、年份、發表處對不對；引用的話是不是那篇真的說的 | 上網逐筆查 |
 | 中英對照 | 數字、主張強度、章節是否一致；英文正文有沒有殘留中文 | 程式比數字，加一位雙語讀者 |
@@ -57,6 +57,14 @@ python3 scripts/shape.py 稿件.md
 
 逐條記下：原句、改後、採或不採。
 
+### 外來的審查意見
+
+合作者或審稿人的意見也照上面分級，另外做三件事：
+
+- **說我們數字或方法寫錯的，自己從原始資料重算一次**再改，不直接照抄，也不先辯解。
+- 他補的文獻，讀過原文才引用。
+- 寫一份逐條處理紀錄：採用、部分採用、沒採用加理由。交回去複審時附上，請對方逐條標「已解決、部分解決、未解決」，最後只列擋住發表的項目，避免一輪一輪審不完。
+
 ## 5. 改
 
 照 [句子怎麼改](references/sentence_fixes.md)。改完：
@@ -64,7 +72,8 @@ python3 scripts/shape.py 稿件.md
 1. 程式比對改前改後的數字、公式、引用標號。
 2. 換**另一位**沒看過的讀者，用同一套問法再讀一次。同一人會記得答案。
 3. 重轉 PDF，逐頁看版面。
-4. 另一個語言版本同步。
+4. 另一個語言版本同步。一種語言抓到的過度主張，另一種幾乎都有，要一起改。
+5. 刪掉數字或句子後，往下讀到段尾，看「差距」「這個結果」還指不指得到東西。
 
 最多兩輪。還有很多會卡的地方，表示是結構問題，回到大綱找作者談。
 

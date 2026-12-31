@@ -1,7 +1,7 @@
 ---
 name: paper-write
 description: "Use when a paper outline is locked and results are in, and the user wants the manuscript written or rewritten — including fixing a draft that reads like a work log. Writes within the outline (sections, equations, figures and tables are fixed), one point per section, verifies every reference online, drafts in the author's language first and then the second language, and renders a preprint-style PDF. Scope: empirical papers about LLMs / AI agents, full or short. NOT for choosing the topic (paper-topic), running experiments (paper-experiment) or sentence-level proofreading (paper-proof)."
-version: 0.1.0
+version: 0.2.0
 status: experimental
 triggers:
   - "/paper-write"
@@ -33,7 +33,7 @@ triggers:
 | 節 | 只做這件事 |
 |---|---|
 | 摘要 | 一段：背景、問題與做法、最重要的一兩個數字、意義。不出現沒解釋的詞 |
-| 前言 | 誰會碰到這個問題 → 別人做到哪、缺什麼 → 我們看到什麼 → 我們做什麼 → 主要發現兩三點 |
+| 前言 | 誰會碰到這個問題 → 別人做到哪、缺什麼 → 我們看到什麼 → 我們做什麼 → 主要發現兩三點。數字最多留一組對比，不重抄摘要 |
 | 相關研究 | 半頁。最接近的一兩篇要正面說差在哪，不寫首創 |
 | 方法 | 讓別人照著做得出來。細節一句指到附錄 |
 | 結果 | 每節先一句結論，再一個關鍵數字，再一句解釋，其餘看圖表 |
@@ -53,6 +53,8 @@ triggers:
 跟主張相反的有效結果要寫。
 
 看過資料才想到的比較，在摘要一句、限制一段寫明，其他地方不重複。兩種統計方法結論不同時，兩個都寫，直接說「證據較弱」，不挑好看的。
+
+每個主要數字怎麼來的要寫對：程式判定、評分者判讀，還是借別的條件當參照值。混著用就寫出各占幾題，表頭也要標。寫信賴區間或檢定時，補一句它假設了什麼（例如各題獨立），資料不符合就在同一段講。
 
 資料不能公開時，寫清楚來源、數量、時間、欄位與長度，再附一題格式相同的虛構範例。
 
@@ -86,7 +88,7 @@ triggers:
 - 平台規則常改，當天再查：費用、要不要推薦人、對 AI 寫作的規定、能不能撤下、語言要求。
 - 作者名、單位、研究者編號由作者提供，不要自己填。
 - **按下公開的是作者**，或作者看過最後一版後明確說可以。
-- 確認公開的題目與資料沒有私人內容。
+- 要公開題目、資料與程式時，照 [公開資料庫](references/release_data.md)。稿件寫了網址，就要在發表前以未登入的身分打得開。
 
 ## 自我檢查
 

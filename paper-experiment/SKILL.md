@@ -1,7 +1,7 @@
 ---
 name: paper-experiment
 description: "Use when a paper outline is locked and the user needs an experiment on LLMs / AI agents designed, piloted or run — or wants to know whether an existing pilot is worth scaling. Writes a one-page plan with controls, pass thresholds and pre-written interpretations, verifies every message the model actually receives, freezes materials before sampling, runs a small pilot first, and asks for separate approval before the full run. NOT for choosing the topic (paper-topic), human-subject studies, or production load tests."
-version: 0.1.0
+version: 0.2.0
 status: experimental
 triggers:
   - "/paper-experiment"
@@ -23,6 +23,8 @@ triggers:
 - 一次試驗從頭到尾發生什麼，附一個虛構例子。
 - 對照組：什麼都不加的原樣一定要有。測「示範」「提醒」這類方法時，加一組**看起來一樣但內容沒用**的（例如答案打亂的示範，或同一句提醒只把數字改成 0），才分得出是學到東西，還是只因為多了一段字。
 - 指標三條以內，先想**怎麼作弊會拿高分**。例如每題都選「要」也能讓一致率變好，就要補一個看得出來的指標。
+- **自己組出來的指標，寫明它到底在估什麼**，拿極端的例子代進去算一次。相減、相除之後的數字常常不是字面上的意思，例如「扣掉重問變動的改變率」估的是兩邊機率差的平方，還可能是負的。
+- 省下不跑、改用別的條件代替的格子，在方案標成「參照值」，寫明為什麼可以代替。
 - 及格線與放大門檻，寫成看數字就能判定的句子。
 - **每一種結果怎麼寫，跑之前先寫好**，包括完全沒效、方向相反、只有一邊有效。
 - 題數與呼叫次數，附估算依據。
@@ -56,7 +58,7 @@ triggers:
 - 不同模型與條件交錯執行，不要一種跑完再跑下一種。
 - 每題至少重複兩次。**同一個模型自己重問就會變的部分，要算出來當底線**，不然會把雜訊當成效果。為了省次數只問一次時，在方案寫明少了底線，並用之前的重問資料當旁證。
 - 技術測試用另外的假題，次數與上限一起報給作者核准，不算進正式結果。
-- 需要人工或子代理評分時：打亂順序，拿掉模型與條件，兩位各評各的，不一致怎麼處理先寫好。
+- 需要人工或子代理評分時：打亂順序，拿掉模型與條件，兩位各評各的，不一致怎麼處理先寫好。跑完算出**有幾題的對錯要靠評分者才判得出來**，交給寫稿。
 - 長時間執行放背景，不在主對話輪詢。
 
 ## 6. 判定
